@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # Base de données MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: eshop-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: eshop_db
+      MYSQL_USER: eshop_user
+      MYSQL_PASSWORD: eshop_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - eshop-network
+
+  # Application E-shop (UN SEUL CONTENEUR)
+  eshop-app:
+    build: .
+    container_name: eshop-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/eshop_db
+      SPRING_DATASOURCE_USERNAME: eshop_user
+      SPRING_DATASOURCE_PASSWORD: eshop_password
+    depends_on:
+      - mysql
+    networks:
+      - eshop-network
+
+volumes:
+  mysql_data:
+
+networks:
+  eshop-network:
+    driver: bridge
